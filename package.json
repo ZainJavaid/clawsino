@@ -1,0 +1,23 @@
+{
+  "name": "clawsino",
+  "version": "0.1.0",
+  "private": true,
+  "description": "$CLAWSINO — Autonomous AI Casino on Solana",
+  "workspaces": [
+    "frontend",
+    "agent-service"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=frontend",
+    "dev:agent": "npm run dev --workspace=agent-service",
+    "start": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

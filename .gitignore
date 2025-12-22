@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.env
+*.env.local
+target/
+
+# Build folders
+update 1/
+update 2/
+
+# Kiro
+.kiro/
+
+# Images (screenshots, etc)
+*.png
+*.jpg
+*.jpeg
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
