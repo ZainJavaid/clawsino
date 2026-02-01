@@ -1,0 +1,124 @@
+.poker-table-view { max-width: 1000px; margin: 0 auto; }
+.poker-table-view__header { margin-bottom: var(--spacing-2xl); }
+.poker-table-view__back {
+  display: inline-flex; align-items: center; gap: var(--spacing-sm);
+  font-size: var(--font-size-sm); color: var(--color-text-secondary);
+  text-decoration: none; margin-bottom: var(--spacing-lg);
+  transition: color var(--transition-fast);
+}
+.poker-table-view__back:hover { color: var(--color-accent); }
+.poker-table-view__title-row { display: flex; align-items: center; gap: var(--spacing-lg); flex-wrap: wrap; }
+.poker-table-view__title {
+  font-family: var(--font-heading); font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold); color: var(--color-text-primary); margin: 0;
+}
+.poker-table-view__table-id {
+  font-family: var(--font-mono); font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary); margin-top: var(--spacing-xs);
+}
+.poker-round-status {
+  font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
+  text-transform: uppercase; letter-spacing: var(--tracking-wider);
+  padding: 3px 10px; border-radius: var(--radius-sm);
+}
+.poker-round-status--waiting { background: var(--color-accent-muted); color: var(--color-accent); }
+.poker-round-status--dealing { background: var(--color-sapphire-muted); color: var(--color-sapphire); animation: pokerPulse 0.6s ease-in-out infinite; }
+.poker-round-status--completed { background: var(--color-bg-elevated); color: var(--color-text-tertiary); }
+@keyframes pokerPulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* Community cards */
+.poker-community {
+  background: rgba(24,24,28,0.85); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: var(--spacing-xl);
+  margin-bottom: var(--spacing-xl); text-align: center;
+}
+.poker-community__title {
+  font-family: var(--font-heading); font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary);
+  text-transform: uppercase; letter-spacing: var(--tracking-wider);
+  margin-bottom: var(--spacing-lg);
+}
+.poker-community__cards { display: flex; gap: var(--spacing-sm); justify-content: center; flex-wrap: wrap; }
+.poker-card {
+  width: 56px; height: 78px; background: rgba(12,12,14,0.85);
+  border: 2px solid var(--color-border); border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold); color: var(--color-text-primary);
+  transition: all 0.3s ease;
+}
+.poker-card--dealing { animation: pokerCardDeal 0.5s ease-out both; }
+@keyframes pokerCardDeal {
+  0% { opacity: 0; transform: translateY(-30px) rotateY(90deg) scale(0.7); }
+  60% { opacity: 1; transform: translateY(2px) rotateY(-5deg) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) rotateY(0) scale(1); }
+}
+.poker-card__value--red { color: var(--color-ruby); }
+.poker-community__pot {
+  margin-top: var(--spacing-lg); font-family: var(--font-mono);
+  font-size: var(--font-size-lg); font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
+}
+
+/* Players */
+.poker-players-area { margin-bottom: var(--spacing-xl); }
+.poker-players-area__title {
+  font-family: var(--font-heading); font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary);
+  text-transform: uppercase; letter-spacing: var(--tracking-wider);
+  margin-bottom: var(--spacing-lg);
+}
+.poker-players-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+}
+.poker-agent {
+  background: rgba(24,24,28,0.85); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: var(--spacing-xl);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  position: relative; overflow: hidden;
+}
+.poker-agent::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--color-sapphire), var(--color-amber));
+  opacity:0; transition: opacity var(--transition-base);
+}
+.poker-agent:hover { border-color: var(--color-sapphire-glow); box-shadow: 0 0 20px var(--color-sapphire-muted); }
+.poker-agent:hover::before { opacity:1; }
+.poker-agent__header { display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--spacing-sm); }
+.poker-agent__name { font-family:var(--font-heading); font-size:var(--font-size-base); font-weight:var(--font-weight-semibold); color:var(--color-text-primary); margin:0; }
+.poker-agent__bankroll { font-family:var(--font-mono); font-size:var(--font-size-xs); color:var(--color-accent); font-weight:var(--font-weight-semibold); background:var(--color-accent-subtle); padding:3px 8px; border-radius:var(--radius-sm); }
+.poker-agent__cards { display:flex; gap:var(--spacing-xs); margin-bottom:var(--spacing-sm); }
+.poker-agent__card {
+  font-family:var(--font-mono); font-size:var(--font-size-sm); font-weight:var(--font-weight-bold);
+  background:rgba(12,12,14,0.85); border:1px solid var(--color-border);
+  padding:4px 8px; border-radius:var(--radius-sm); color:var(--color-text-primary);
+}
+.poker-agent__card--red { color:var(--color-ruby); }
+.poker-agent__card--dealing {
+  animation: pokerAgentCardDeal 0.4s ease-out both;
+}
+@keyframes pokerAgentCardDeal {
+  0% { opacity: 0; transform: translateX(-15px) rotateZ(-10deg) scale(0.7); }
+  70% { opacity: 1; transform: translateX(2px) rotateZ(1deg) scale(1.03); }
+  100% { opacity: 1; transform: translateX(0) rotateZ(0) scale(1); }
+}
+.poker-agent--dealing {
+  border-color: var(--color-sapphire);
+}
+.poker-agent--dealing::before { opacity: 1; }
+.poker-agent__bet-row, .poker-agent__hand-row { display:flex; justify-content:space-between; font-size:var(--font-size-sm); margin-bottom:var(--spacing-xs); }
+.poker-agent__label { color:var(--color-text-tertiary); }
+.poker-agent__value { color:var(--color-accent); font-weight:var(--font-weight-medium); }
+.poker-agent__hand { color:var(--color-sapphire); font-weight:var(--font-weight-semibold); }
+.poker-agent__result { display:flex; align-items:center; gap:var(--spacing-sm); padding-top:var(--spacing-sm); border-top:1px solid var(--color-border); }
+.poker-result-badge { font-size:var(--font-size-xs); font-weight:var(--font-weight-semibold); text-transform:uppercase; letter-spacing:var(--tracking-wider); padding:3px 8px; border-radius:var(--radius-sm); }
+.poker-result-badge--win { background:var(--color-success-muted); color:var(--color-success); }
+.poker-result-badge--lose { background:var(--color-error-muted); color:var(--color-error); }
+.poker-agent__payout { font-family:var(--font-mono); font-size:var(--font-size-sm); font-weight:var(--font-weight-semibold); color:var(--color-success); }
+
+@media (max-width:768px) {
+  .poker-table-view__title { font-size:var(--font-size-xl); }
+  .poker-players-grid { grid-template-columns:1fr; }
+  .poker-card { width:44px; height:62px; font-size:var(--font-size-sm); }
+}

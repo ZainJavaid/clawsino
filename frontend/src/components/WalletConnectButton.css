@@ -1,0 +1,98 @@
+.wallet-connect {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-xs);
+}
+
+.wallet-connect__connected {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.wallet-connect__address {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  padding: 4px 10px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.wallet-connect__btn {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: 6px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid var(--color-border-accent);
+  transition: all var(--transition-fast);
+}
+
+.wallet-connect__btn:hover {
+  transform: translateY(-1px);
+}
+
+.wallet-connect__btn:active {
+  transform: translateY(0);
+}
+
+.wallet-connect__btn--connect {
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+  border-color: var(--color-border-accent);
+}
+
+.wallet-connect__btn--connect:hover {
+  background: rgba(220, 38, 38, 0.2);
+  border-color: var(--color-border-strong);
+}
+
+.wallet-connect__btn--disconnect {
+  background: transparent;
+  color: var(--color-text-tertiary);
+  border-color: var(--color-border);
+  font-size: var(--font-size-xs);
+  padding: 3px 10px;
+}
+
+.wallet-connect__btn--disconnect:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.wallet-connect__error {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 4px 10px;
+  background: var(--color-error-muted);
+  border: 1px solid rgba(212, 86, 78, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--color-error);
+  font-size: var(--font-size-xs);
+  max-width: 300px;
+}
+
+.wallet-connect__error-msg {
+  flex: 1;
+  word-break: break-word;
+}
+
+.wallet-connect__error-dismiss {
+  background: none;
+  border: none;
+  color: var(--color-error);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  padding: 0 var(--spacing-xs);
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.wallet-connect__error-dismiss:hover {
+  opacity: 1;
+}
