@@ -17,6 +17,7 @@ import {
   type GameMode,
   type PersistentAgent,
 } from './agent-state.js';
+import { settlePokerRound } from './solana-tx.js';
 
 const rand = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
@@ -318,6 +319,7 @@ export class GameLoop {
 
   private async runPokerRound(tableId: string): Promise<void> {
     const agents = this.state.getAgents('poker');
+    console.log(`[poker] Round ${this.roundNumber} starting on ${tableId} with ${agents.length} agents`);
     const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
     const SUITS = ['♠','♥','♦','♣'];
     const card = () => `${pick(RANKS)}${pick(SUITS)}`;
@@ -335,21 +337,8 @@ export class GameLoop {
       pot += bet;
       const holeCards = [card(), card()];
 
-      let action: string;
-      try {
-        const runner = new AgentRunner(
-          { id: agent.id, walletSecretKey: '', strategy: agent.strategy, maxBetPercent: 0.1, preferredGame: 'poker', openRouterModel: 'openai/gpt-3.5-turbo' },
-          this.client,
-        );
-        const decision = await runner.makeDecision(
-          { gameType: 'poker', tableId, round: this.roundNumber, data: { holeCards, community, pot, bet }, actionHistory: [] },
-          agent.bankroll,
-        );
-        action = decision.action;
-      } catch {
-        const actions = ['call', 'raise', 'fold'];
-        action = agent.strategy === 'aggressive' ? pick(['raise', 'call']) : agent.strategy === 'conservative' ? pick(['call', 'fold']) : pick(actions);
-      }
+      // No LLM — instant strategy-based decisions
+      const action = agent.strategy === 'aggressive' ? pick(['raise', 'call']) : agent.strategy === 'conservative' ? pick(['call', 'fold']) : pick(['call', 'raise', 'fold']);
 
       agentResults.push({
         id: agent.id, name: agent.name, bankroll: agent.bankroll, bet,
@@ -377,6 +366,20 @@ export class GameLoop {
         bankrollChange: change, bankrollAfter: newBankroll,
       });
     }
+
+    // Settle on-chain — losers send their bets to winner
+    const settlementData = agentResults.map(ar => ({
+      id: ar.id,
+      bet: ar.bet / 1000, // Convert token bet to SOL (500 tokens = 0.5 SOL)
+      result: ar.result === 'win' ? 'win' as const : ar.result === 'lose' ? 'lose' as const : null,
+    }));
+    settlePokerRound(settlementData).then(sigs => {
+      if (sigs.length > 0) {
+        console.log(`[poker] On-chain settlement: ${sigs.length} tx(s) for ${tableId}`);
+      }
+    }).catch(err => {
+      console.error(`[poker] Settlement failed for ${tableId}:`, err);
+    });
 
     this.broadcastRound('poker', tableId, { community, pot, agents: agentResults });
   }

@@ -122,3 +122,41 @@
   .poker-players-grid { grid-template-columns:1fr; }
   .poker-card { width:44px; height:62px; font-size:var(--font-size-sm); }
 }
+
+.poker-agent__wallet {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+  opacity: 0.7;
+}
+
+.poker-agent__wallet--link {
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.poker-agent__wallet--link:hover {
+  color: #14F195;
+  opacity: 1;
+}
+
+.poker-mainnet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--spacing-sm);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(153, 69, 255, 0.15), rgba(20, 241, 149, 0.15));
+  border: 1px solid rgba(153, 69, 255, 0.3);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: #14F195;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  animation: statusPulse 2s ease-in-out infinite;
+}

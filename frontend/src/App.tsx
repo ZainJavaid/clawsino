@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import NavBar from '@/components/NavBar';
 import ScrollToTop from '@/components/ScrollToTop';
+import Footer from '@/components/Footer';
 import Landing from '@/pages/Landing';
 import Docs from '@/pages/Docs';
 import Casino from '@/pages/Casino';
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/logs" element={<Logs />} />
         <Route path="/logs/:agentId" element={<Logs />} />
       </Routes>
+      <Footer />
     </>
   );
 }

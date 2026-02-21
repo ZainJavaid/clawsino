@@ -43,9 +43,21 @@ export default function NavBar() {
 
   return (
     <nav className={`navbar${scrolled ? ' navbar--scrolled' : ''}`} data-testid="navbar">
-      <Link to="/" className="navbar__brand" data-testid="navbar-brand">
-        $CLAWSINO
-      </Link>
+      <div className="navbar__brand-group">
+        <Link to="/" className="navbar__brand" data-testid="navbar-brand">
+          $CLAWSINO
+        </Link>
+        <button
+          className="navbar__ca"
+          onClick={() => {
+            navigator.clipboard.writeText('d9Nfayb1SDYKoFy2YiWdKGYYidAv2PAiCAgCAwMpump');
+          }}
+          title="Click to copy CA"
+          data-testid="navbar-ca"
+        >
+          CA: d9Nfa...pump
+        </button>
+      </div>
 
       <ul className="navbar__links" data-testid="navbar-links">
         {NAV_ITEMS.map((item) => {

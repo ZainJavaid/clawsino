@@ -25,6 +25,7 @@ type GameType = 'blackjack' | 'dice';
 interface AgentLogEntry {
   id: string;
   agentId: string;
+  agentName: string;
   timestamp: number;
   gameType: GameType;
   tableId: string;
@@ -33,6 +34,7 @@ interface AgentLogEntry {
   action: string;
   result: string | null;
   bankrollChange: number | null;
+  bankrollAfter: number | null;
 }
 
 // Generators
@@ -47,6 +49,7 @@ const agentIdArb: fc.Arbitrary<string> = fc.stringOf(
 const logEntryArb: fc.Arbitrary<AgentLogEntry> = fc.record({
   id: fc.uuid(),
   agentId: agentIdArb,
+  agentName: fc.string({ minLength: 1, maxLength: 20 }),
   timestamp: fc.integer({ min: 1_000_000_000_000, max: 2_000_000_000_000 }),
   gameType: gameTypeArb,
   tableId: fc.string({ minLength: 1, maxLength: 10 }),
@@ -55,6 +58,7 @@ const logEntryArb: fc.Arbitrary<AgentLogEntry> = fc.record({
   action: fc.string({ minLength: 1, maxLength: 50 }),
   result: fc.oneof(fc.constant(null), fc.constantFrom('win', 'lose', 'push')),
   bankrollChange: fc.oneof(fc.constant(null), fc.integer({ min: -10000, max: 10000 })),
+  bankrollAfter: fc.oneof(fc.constant(null), fc.integer({ min: 0, max: 50000 })),
 });
 
 const logEntriesArb: fc.Arbitrary<AgentLogEntry[]> = fc.array(logEntryArb, {

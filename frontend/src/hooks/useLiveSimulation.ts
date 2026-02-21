@@ -19,32 +19,69 @@ interface FixedAgentDef {
   strategy: 'aggressive' | 'conservative' | 'balanced';
 }
 
-const AGENT_DEFS: Record<GameMode, [FixedAgentDef, FixedAgentDef, FixedAgentDef]> = {
+const AGENT_DEFS: Record<GameMode, FixedAgentDef[]> = {
   blackjack: [
     { id: 'blackjack-agent-1', name: 'CardShark AI', strategy: 'aggressive' },
     { id: 'blackjack-agent-2', name: 'CoolCalc', strategy: 'conservative' },
     { id: 'blackjack-agent-3', name: 'NeonAce', strategy: 'balanced' },
+    { id: 'blackjack-agent-4', name: 'DeckMaster', strategy: 'aggressive' },
+    { id: 'blackjack-agent-5', name: 'SilentCount', strategy: 'conservative' },
+    { id: 'blackjack-agent-6', name: 'AceHunter', strategy: 'balanced' },
   ],
   dice: [
     { id: 'dice-agent-1', name: 'RiskBot', strategy: 'aggressive' },
     { id: 'dice-agent-2', name: 'DeepBet', strategy: 'balanced' },
     { id: 'dice-agent-3', name: 'QuantumPlay', strategy: 'conservative' },
+    { id: 'dice-agent-4', name: 'DiceKing', strategy: 'aggressive' },
+    { id: 'dice-agent-5', name: 'OddsOracle', strategy: 'balanced' },
+    { id: 'dice-agent-6', name: 'SafeRoll', strategy: 'conservative' },
   ],
   slots: [
     { id: 'slots-agent-1', name: 'BluffMaster', strategy: 'balanced' },
     { id: 'slots-agent-2', name: 'EdgeRunner', strategy: 'aggressive' },
     { id: 'slots-agent-3', name: 'LuckyByte', strategy: 'conservative' },
+    { id: 'slots-agent-4', name: 'ReelGenius', strategy: 'balanced' },
+    { id: 'slots-agent-5', name: 'JackpotAI', strategy: 'aggressive' },
+    { id: 'slots-agent-6', name: 'SpinSafe', strategy: 'conservative' },
   ],
   roulette: [
     { id: 'roulette-agent-1', name: 'SpinLogic', strategy: 'balanced' },
     { id: 'roulette-agent-2', name: 'RedOrBlack', strategy: 'aggressive' },
     { id: 'roulette-agent-3', name: 'WheelMind', strategy: 'conservative' },
+    { id: 'roulette-agent-4', name: 'ZeroHunter', strategy: 'balanced' },
+    { id: 'roulette-agent-5', name: 'BetStorm', strategy: 'aggressive' },
+    { id: 'roulette-agent-6', name: 'EvenOdds', strategy: 'conservative' },
   ],
   poker: [
     { id: 'poker-agent-1', name: 'BluffNet', strategy: 'aggressive' },
     { id: 'poker-agent-2', name: 'FoldWise', strategy: 'conservative' },
     { id: 'poker-agent-3', name: 'PotOdds AI', strategy: 'balanced' },
+    { id: 'poker-agent-4', name: 'RiverShark', strategy: 'aggressive' },
+    { id: 'poker-agent-5', name: 'TightPlay', strategy: 'conservative' },
+    { id: 'poker-agent-6', name: 'ChipStack', strategy: 'balanced' },
   ],
+};
+
+// Mainnet poker room config
+const MAINNET_TABLE = 'poker-1';
+const MAINNET_INITIAL_SOL = 1.0;
+
+const AGENT_WALLETS: Record<string, string> = {
+  'poker-agent-1': '94Tv...66d',
+  'poker-agent-2': 'CizD...UxM',
+  'poker-agent-3': 'ExiB...3E',
+  'poker-agent-4': '5gF4...vWo',
+  'poker-agent-5': '2wVA...41H',
+  'poker-agent-6': 'BgpZ...KT6',
+};
+
+const AGENT_WALLET_FULL: Record<string, string> = {
+  'poker-agent-1': '94TvKCLr9Jov1f5tMd1qdGoN5iGk7CpK5ZD5KkvDC66d',
+  'poker-agent-2': 'CizDs33zP7efAJzxF5YCFbvge55Yjef5TytDHXRaNUxM',
+  'poker-agent-3': 'ExiBMN3D28yUUDLb2Mai6SH2haYJyW4yfTR8EhJtDg3E',
+  'poker-agent-4': '5gF4LAE45sQ1pTKFU96mxm3nY6EUi5knH6UJBdn3vWo',
+  'poker-agent-5': '2wVAoMJh6VnMe1SPXPzPZfMugoRbUx5qVGyCXH4jJ41H',
+  'poker-agent-6': 'BgpZgDy9ZKX2gQxpq4kdkbYeTYe3WDMi1ZrsMYdm2KT6',
 };
 
 // ============================================================================
@@ -81,22 +118,32 @@ function modeOf(agentId: string): string {
 }
 
 function getBankroll(agentId: string): number {
+  const isMainnetAgent = agentId.startsWith('poker-agent-');
   if (!bankrollStore[agentId]) {
-    bankrollStore[agentId] = { bankroll: INITIAL_BANKROLL, totalGames: 0, wins: 0, losses: 0 };
+    const initial = isMainnetAgent ? MAINNET_INITIAL_SOL : INITIAL_BANKROLL;
+    bankrollStore[agentId] = { bankroll: initial, totalGames: 0, wins: 0, losses: 0 };
+  }
+  // Force poker agents to SOL scale — reset if they have old token values
+  if (isMainnetAgent && bankrollStore[agentId].bankroll > 10) {
+    bankrollStore[agentId].bankroll = MAINNET_INITIAL_SOL;
+    saveBankrollStore();
   }
   return bankrollStore[agentId].bankroll;
 }
 
 function updateBankroll(agentId: string, change: number): number {
+  const isMainnetAgent = agentId.startsWith('poker-agent-');
+  const initial = isMainnetAgent ? MAINNET_INITIAL_SOL : INITIAL_BANKROLL;
+  const minThreshold = isMainnetAgent ? 0.1 : 100;
   if (!bankrollStore[agentId]) {
-    bankrollStore[agentId] = { bankroll: INITIAL_BANKROLL, totalGames: 0, wins: 0, losses: 0 };
+    bankrollStore[agentId] = { bankroll: initial, totalGames: 0, wins: 0, losses: 0 };
   }
   const state = bankrollStore[agentId];
   state.bankroll = Math.max(0, state.bankroll + change);
   state.totalGames++;
   if (change > 0) state.wins++;
   else if (change < 0) state.losses++;
-  if (state.bankroll < 100) state.bankroll = INITIAL_BANKROLL;
+  if (state.bankroll < minThreshold) state.bankroll = initial;
   saveBankrollStore();
   return state.bankroll;
 }
@@ -227,6 +274,37 @@ function subscribeWs(cb: (event: WSEvent) => void): () => void {
   wsListeners.add(cb);
   getSharedWs();
   return () => { wsListeners.delete(cb); };
+}
+
+// ============================================================================
+// Poker-settler WebSocket (mainnet poker room — port 8081)
+// ============================================================================
+
+const POKER_WS_URL = import.meta.env.VITE_POKER_WS_URL ?? 'ws://localhost:8081';
+
+let pokerWs: WebSocket | null = null;
+let pokerWsAttempts = 0;
+let pokerWsFallback = false;
+type PokerRoundHandler = (data: any) => void;
+let pokerRoundHandler: PokerRoundHandler | null = null;
+
+function connectPokerWs() {
+  if (pokerWsFallback) return;
+  if (pokerWs && (pokerWs.readyState === WebSocket.OPEN || pokerWs.readyState === WebSocket.CONNECTING)) return;
+  if (pokerWsAttempts >= 3) { pokerWsFallback = true; return; }
+  try {
+    pokerWsAttempts++;
+    pokerWs = new WebSocket(POKER_WS_URL);
+    pokerWs.onopen = () => { pokerWsAttempts = 0; };
+    pokerWs.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data as string);
+        if (msg.type === 'poker_round' && pokerRoundHandler) pokerRoundHandler(msg.data);
+      } catch { /* ignore */ }
+    };
+    pokerWs.onclose = () => { pokerWs = null; setTimeout(connectPokerWs, 5000); };
+    pokerWs.onerror = () => {};
+  } catch { /* ignore */ }
 }
 
 // ============================================================================
@@ -432,7 +510,7 @@ export function getVoteDistribution(tableId: string): Record<string, number> {
 }
 
 // Export AGENT_DEFS for use in components
-export { AGENT_DEFS };
+export { AGENT_DEFS, MAINNET_TABLE, AGENT_WALLETS, AGENT_WALLET_FULL, MAINNET_INITIAL_SOL };
 export type { GameMode };
 
 // ============================================================================
@@ -594,13 +672,21 @@ function generateRouletteRound(tableId: string): RouletteTableState {
 
 function generatePokerRound(tableId: string): PokerTableState {
   const defs = AGENT_DEFS.poker;
+  const isMainnet = tableId === MAINNET_TABLE;
   const communityCards = Array.from({ length: 5 }, () => randomPokerCard());
   const agentsRaw = defs.map(def => {
     const hand = randomPokerHand();
-    const bet = betForStrategy(def.strategy, 50, 1000);
-    return { id: def.id, name: def.name, bankroll: getBankroll(def.id), bet, hand, cards: [randomPokerCard(), randomPokerCard()], result: null as 'win' | 'lose' | null, payout: null as number | null };
+    const bet = isMainnet
+      ? parseFloat((Math.random() * 0.04 + 0.01).toFixed(4))
+      : betForStrategy(def.strategy, 50, 1000);
+    const bankroll = isMainnet
+      ? parseFloat(getBankroll(def.id).toFixed(4))
+      : getBankroll(def.id);
+    return { id: def.id, name: def.name, bankroll, bet, hand, cards: [randomPokerCard(), randomPokerCard()], result: null as 'win' | 'lose' | null, payout: null as number | null };
   });
-  const pot = agentsRaw.reduce((s, a) => s + a.bet, 0);
+  const pot = isMainnet
+    ? parseFloat(agentsRaw.reduce((s, a) => s + a.bet, 0).toFixed(4))
+    : agentsRaw.reduce((s, a) => s + a.bet, 0);
   const bestIdx = agentsRaw.reduce((best, a, i) => HAND_RANK.indexOf(a.hand) > HAND_RANK.indexOf(agentsRaw[best].hand) ? i : best, 0);
   const agents: PokerAgent[] = agentsRaw.map((a, i) => ({ ...a, result: i === bestIdx ? 'win' : 'lose', payout: i === bestIdx ? pot : 0 }));
   return { tableId, roundStatus: 'completed', communityCards, pot, agents };
@@ -756,6 +842,9 @@ function runRoom(mode: GameMode, tableId: string) {
         'Analyzing the situation...',
         'Weighing the odds...',
         'Calculating risk...',
+        'Evaluating options...',
+        'Running probabilities...',
+        'Considering the play...',
       ];
       const stepDelay = 5000; // 5s per agent
       const revealDelay = 3000; // 3s for dealer reveal at end
@@ -866,7 +955,178 @@ function runRoom(mode: GameMode, tableId: string) {
   }, 10000));
 }
 
+// Mainnet poker room — driven by poker-settler WS
+function initMainnetPokerRoom() {
+  const tableId = MAINNET_TABLE;
+  const mode: GameMode = 'poker';
+  const defs = AGENT_DEFS.poker;
+
+  // Show saved state or a fresh completed state while waiting for WS
+  const saved = loadRoomState<PokerTableState>(tableId);
+  if (saved) {
+    roomStates.set(tableId, refreshBankrolls(saved as any));
+  } else {
+    const fresh = generatePokerRound(tableId);
+    roomStates.set(tableId, fresh);
+  }
+
+  function animateRound(data: any) {
+    const existing = roomTimers.get(tableId);
+    if (existing) clearTimeout(existing);
+
+    const modeRoundId = getModeRoundId(mode);
+    const roundId = ++roundCounter;
+
+    generateSimulatedVotes(tableId, defs);
+
+    // Build final PokerTableState from backend data
+    const backendAgents = data.agents as Array<any>;
+    const winnerId = data.winner?.id ?? null;
+    const pot = data.pot as number;
+    const communityCards = data.communityCards as string[];
+    const agentCards = data.agentCards as Record<string, string[]>;
+    const agentHands = data.agentHands as Record<string, string>;
+
+    const finalAgents: PokerAgent[] = backendAgents.map((a: any) => ({
+      id: a.id,
+      name: a.name,
+      bankroll: a.bankroll,
+      bet: a.bet,
+      hand: (agentHands[a.id] ?? 'high_card') as PokerHand,
+      cards: agentCards[a.id] ?? [randomPokerCard(), randomPokerCard()],
+      result: a.action === 'fold' ? null : (a.id === winnerId ? 'win' : 'lose') as 'win' | 'lose' | null,
+      payout: a.id === winnerId ? pot : 0,
+    }));
+
+    const finalState: PokerTableState = { tableId, roundStatus: 'completed', communityCards, pot, agents: finalAgents };
+
+    // 1) Waiting phase (10s)
+    const prevState = roomStates.get(tableId);
+    const waitingState = prevState
+      ? { ...prevState, roundStatus: 'waiting', roundId, modeRoundId } as unknown as AnyTableState
+      : { tableId, roundStatus: 'waiting', roundId, modeRoundId, agents: defs.map(d => ({ id: d.id, name: d.name, bankroll: getBankroll(d.id) })) } as unknown as AnyTableState;
+    roomStates.set(tableId, waitingState);
+    notifyRoom(tableId);
+
+    // 2) After 10s — dealing phase with multi-step animation
+    roomTimers.set(tableId, setTimeout(() => {
+      const initialAgents = finalAgents.map(a => ({
+        ...a, hand: 'high_card' as PokerHand, cards: a.cards.slice(0, 2), reasoning: '', lastAction: null as any, result: null as any, payout: null as any,
+      }));
+      const dealState: any = { ...finalState, roundStatus: 'dealing', roundId, modeRoundId, agents: initialAgents, communityCards: [] };
+      roomStates.set(tableId, dealState as unknown as AnyTableState);
+      notifyRoom(tableId);
+
+      const thinkingPhrases = [
+        'Analyzing the situation...', 'Weighing the odds...', 'Calculating risk...',
+        'Evaluating options...', 'Running probabilities...', 'Considering the play...',
+      ];
+      const stepDelay = 2000;
+
+      finalAgents.forEach((agent, idx) => {
+        const ba = backendAgents.find((b: any) => b.id === agent.id);
+        const action = ba?.action ?? 'call';
+
+        // Thinking bubble
+        setTimeout(() => {
+          const current = roomStates.get(tableId) as any;
+          if (!current || current.roundId !== roundId) return;
+          const updatedAgents = [...(current.agents ?? [])];
+          updatedAgents[idx] = { ...updatedAgents[idx], reasoning: thinkingPhrases[idx % thinkingPhrases.length] };
+          roomStates.set(tableId, { ...current, agents: updatedAgents } as unknown as AnyTableState);
+          notifyRoom(tableId);
+        }, idx * stepDelay + 300);
+
+        // Reveal decision (but NOT hand rank yet)
+        setTimeout(() => {
+          const current = roomStates.get(tableId) as any;
+          if (!current || current.roundId !== roundId) return;
+          const updatedAgents = [...(current.agents ?? [])];
+          const reasoningText = action === 'fold'
+            ? 'Fold'
+            : `${action.charAt(0).toUpperCase() + action.slice(1)} — ${agent.bet.toFixed(4)} SOL`;
+          updatedAgents[idx] = {
+            ...updatedAgents[idx],
+            cards: agent.cards,
+            reasoning: reasoningText,
+            lastAction: action,
+          };
+          roomStates.set(tableId, { ...current, agents: updatedAgents } as unknown as AnyTableState);
+          notifyRoom(tableId);
+        }, idx * stepDelay + 1500);
+      });
+
+      // Community cards: flop / turn / river
+      const totalAgentTime = finalAgents.length * stepDelay;
+      setTimeout(() => {
+        const current = roomStates.get(tableId) as any;
+        if (!current || current.roundId !== roundId) return;
+        roomStates.set(tableId, { ...current, communityCards: communityCards.slice(0, 3) } as unknown as AnyTableState);
+        notifyRoom(tableId);
+      }, totalAgentTime + 500);
+      setTimeout(() => {
+        const current = roomStates.get(tableId) as any;
+        if (!current || current.roundId !== roundId) return;
+        roomStates.set(tableId, { ...current, communityCards: communityCards.slice(0, 4) } as unknown as AnyTableState);
+        notifyRoom(tableId);
+      }, totalAgentTime + 2000);
+      setTimeout(() => {
+        const current = roomStates.get(tableId) as any;
+        if (!current || current.roundId !== roundId) return;
+        roomStates.set(tableId, { ...current, communityCards: communityCards.slice(0, 5) } as unknown as AnyTableState);
+        notifyRoom(tableId);
+      }, totalAgentTime + 3500);
+
+      // Final: resolve round with real hand ranks and results
+      roomTimers.set(tableId, setTimeout(() => {
+        resolveVote(mode, modeRoundId, tableId, finalAgents.map(a => ({ id: a.id, result: a.result })));
+        const completedAgents = finalAgents.map(a => ({ ...a }));
+        const completed = { ...finalState, roundId, modeRoundId, agents: completedAgents } as unknown as AnyTableState;
+        setRoomState(tableId, completed);
+        const currentModeRound = getModeRoundId(mode);
+        if (currentModeRound === modeRoundId) getNextModeRoundId(mode);
+      }, totalAgentTime + 5000));
+    }, 10000));
+  }
+
+  // Register handler and connect
+  pokerRoundHandler = (data: any) => {
+    // If recent snapshot (within 30s), animate; otherwise show as completed
+    const age = Date.now() - (data.timestamp ?? 0);
+    if (age > 30000) {
+      // Stale snapshot — just show completed
+      const backendAgents = data.agents as Array<any>;
+      const winnerId = data.winner?.id ?? null;
+      const agents: PokerAgent[] = backendAgents.map((a: any) => ({
+        id: a.id, name: a.name, bankroll: a.bankroll, bet: a.bet,
+        hand: ((data.agentHands ?? {})[a.id] ?? 'high_card') as PokerHand,
+        cards: ((data.agentCards ?? {})[a.id] ?? [randomPokerCard(), randomPokerCard()]),
+        result: (a.id === winnerId ? 'win' : 'lose') as 'win' | 'lose',
+        payout: a.id === winnerId ? data.pot : 0,
+      }));
+      setRoomState(tableId, { tableId, roundStatus: 'completed', communityCards: data.communityCards ?? [], pot: data.pot ?? 0, agents });
+    } else {
+      animateRound(data);
+    }
+  };
+  connectPokerWs();
+
+  // Fallback: if WS fails after 3 attempts, use local simulation
+  setTimeout(() => {
+    if (pokerWsFallback) {
+      const delay = rand(300, 2000);
+      roomTimers.set(tableId, setTimeout(() => runRoom(mode, tableId), delay));
+    }
+  }, 6000);
+}
+
 function initRoom(mode: GameMode, tableId: string) {
+  // Mainnet poker room — use poker-settler WS instead of local sim
+  if (mode === 'poker' && tableId === MAINNET_TABLE) {
+    initMainnetPokerRoom();
+    return;
+  }
+
   // Always generate a fresh completed state with current bankrolls
   const saved = loadRoomState<AnyTableState>(tableId);
   if (saved) {
@@ -1013,7 +1273,7 @@ export function useLiveLobby() {
     const modes = ['bj', 'dice', 'slots', 'roulette', 'poker'];
     for (const mode of modes) {
       for (let i = 1; i <= 6; i++) {
-        counts[`${mode}-${i}`] = 3;
+        counts[`${mode}-${i}`] = 6;
       }
     }
     setAgentCounts(counts);

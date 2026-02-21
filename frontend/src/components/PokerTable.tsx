@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { PokerIcon, CoinsIcon, ArrowLeftIcon } from './Icons';
-import { useLivePoker } from '../hooks/useLiveSimulation';
+import { PokerIcon, CoinsIcon, ArrowLeftIcon, SolanaIcon } from './Icons';
+import { useLivePoker, MAINNET_TABLE, AGENT_WALLETS, AGENT_WALLET_FULL } from '../hooks/useLiveSimulation';
 import PredictionVoting from './PredictionVoting';
 import './PokerTable.css';
 
@@ -39,9 +39,14 @@ export interface PokerTableProps {
   initialState?: PokerTableState;
 }
 
+function formatSol(amount: number): string {
+  return amount.toFixed(4);
+}
+
 export default function PokerTable({ tableId, initialState }: PokerTableProps) {
   const state = useLivePoker(tableId, initialState);
   const dealing = state.roundStatus === 'dealing';
+  const isMainnet = tableId === MAINNET_TABLE;
 
   return (
     <div className="casino-page" data-testid="page-casino">
@@ -57,6 +62,11 @@ export default function PokerTable({ tableId, initialState }: PokerTableProps) {
             </span>
           </div>
           <p className="poker-table-view__table-id" data-testid="table-id">Table: <strong>{state.tableId}</strong></p>
+          {isMainnet && (
+            <div className="poker-mainnet-badge" data-testid="mainnet-badge">
+              <SolanaIcon size={16} /> MAINNET LIVE
+            </div>
+          )}
         </div>
 
         <div className="poker-community" data-testid="community-cards">
@@ -74,7 +84,11 @@ export default function PokerTable({ tableId, initialState }: PokerTableProps) {
               </div>
             ))}
           </div>
-          {state.pot > 0 && <div className="poker-community__pot" data-testid="pot">Pot: {state.pot.toLocaleString()}</div>}
+          {state.pot > 0 && (
+            <div className="poker-community__pot" data-testid="pot">
+              Pot: {isMainnet ? <><SolanaIcon size={14} /> {formatSol(state.pot)}</> : state.pot.toLocaleString()}
+            </div>
+          )}
         </div>
 
         <section className="poker-players-area" data-testid="players-area">
@@ -84,7 +98,22 @@ export default function PokerTable({ tableId, initialState }: PokerTableProps) {
               <div key={agent.id} className={`poker-agent${dealing ? ' poker-agent--dealing' : ''}`} data-testid={`agent-panel-${agent.id}`}>
                 <div className="poker-agent__header">
                   <h3 className="poker-agent__name">{agent.name}</h3>
-                  <div className="poker-agent__bankroll"><CoinsIcon size={14} /> {agent.bankroll.toLocaleString()}</div>
+                  <div className="poker-agent__bankroll">
+                    {isMainnet ? <SolanaIcon size={14} /> : <CoinsIcon size={14} />}
+                    {' '}
+                    {isMainnet ? formatSol(agent.bankroll) : agent.bankroll.toLocaleString()}
+                  </div>
+                  {isMainnet && AGENT_WALLET_FULL[agent.id] && (
+                    <a
+                      href={`https://solscan.io/account/${AGENT_WALLET_FULL[agent.id]}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="poker-agent__wallet poker-agent__wallet--link"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {AGENT_WALLETS[agent.id]}
+                    </a>
+                  )}
                 </div>
                 <div className="poker-agent__cards">
                   {agent.cards.map((c, i) => (
@@ -99,7 +128,9 @@ export default function PokerTable({ tableId, initialState }: PokerTableProps) {
                 </div>
                 <div className="poker-agent__bet-row">
                   <span className="poker-agent__label">Bet:</span>
-                  <span className="poker-agent__value">{agent.bet.toLocaleString()}</span>
+                  <span className="poker-agent__value">
+                    {isMainnet ? <><SolanaIcon size={12} /> {formatSol(agent.bet)}</> : agent.bet.toLocaleString()}
+                  </span>
                 </div>
                 <div className="poker-agent__hand-row">
                   <span className="poker-agent__label">Hand:</span>
@@ -111,7 +142,9 @@ export default function PokerTable({ tableId, initialState }: PokerTableProps) {
                       {agent.result === 'win' ? 'Winner' : 'Lose'}
                     </span>
                     {agent.payout !== null && agent.payout > 0 && (
-                      <span className="poker-agent__payout">+{agent.payout.toLocaleString()}</span>
+                      <span className="poker-agent__payout">
+                        +{isMainnet ? formatSol(agent.payout) : agent.payout.toLocaleString()}
+                      </span>
                     )}
                   </div>
                 )}

@@ -151,6 +151,9 @@ export function PokerIcon({ size = defaults.size, className }: IconProps) {
     </svg>
   );
 }
+export function SolanaIcon({ size = defaults.size, className }: IconProps) {
+  return <img src="/solana-sol-icon.svg" width={size} height={size} alt="SOL" className={className} style={{ display: 'inline-block', verticalAlign: 'middle' }} />;
+}
 
 /* --- Slot symbol SVG icons (replace emoji) --- */
 

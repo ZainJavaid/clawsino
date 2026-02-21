@@ -7,11 +7,13 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "poker": "tsx src/poker-settler.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.30.1",
     "@solana/web3.js": "^1.95.8",
+    "bs58": "^6.0.0",
     "dotenv": "^16.6.1",
     "ws": "^8.18.0"
   },

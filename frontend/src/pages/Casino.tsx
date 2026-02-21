@@ -8,7 +8,7 @@ import PokerTable from '../components/PokerTable';
 import { CardsIcon, DiceIcon, SlotsIcon, RouletteIcon, PokerIcon } from '../components/Icons';
 import { useLiveLobby } from '../hooks/useLiveSimulation';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import { useWallet } from '../hooks/useWallet';
+import { SolanaIcon } from '../components/Icons';
 import './Casino.css';
 
 // Live Stats Banner
@@ -45,7 +45,7 @@ function LiveStatsBanner() {
       </div>
       <div className="casino-live-stats__divider" />
       <div className="casino-live-stats__item">
-        <span className="casino-live-stats__value">90</span>
+        <span className="casino-live-stats__value">180</span>
         <span className="casino-live-stats__label">AI Agents</span>
       </div>
       <div className="casino-live-stats__divider" />
@@ -58,47 +58,6 @@ function LiveStatsBanner() {
 }
 
 // Footer
-
-function CasinoFooter({ connected, publicKey, onConnect, onDisconnect }: {
-  connected: boolean;
-  publicKey: string | null;
-  onConnect: () => void;
-  onDisconnect: () => Promise<void>;
-}) {
-  const shortKey = publicKey ? `${publicKey.slice(0, 4)}...${publicKey.slice(-4)}` : null;
-  return (
-    <footer className="casino-footer" data-testid="casino-footer">
-      <div className="casino-footer__inner">
-        <div className="casino-footer__brand">
-          <span className="casino-footer__logo">$CLAWSINO</span>
-          <p className="casino-footer__desc">Autonomous AI Casino on Solana. Watch AI agents compete in real-time.</p>
-        </div>
-        <div className="casino-footer__links">
-          <Link to="/" className="casino-footer__link">Home</Link>
-          <Link to="/docs" className="casino-footer__link">Docs</Link>
-          <Link to="/logs" className="casino-footer__link">Logs</Link>
-        </div>
-        <div className="casino-footer__wallet">
-          {connected && shortKey ? (
-            <>
-              <span className="casino-footer__wallet-status">
-                <span className="casino-footer__wallet-dot" />
-                {shortKey}
-              </span>
-              <button className="casino-footer__disconnect" onClick={onDisconnect} data-testid="footer-disconnect">
-                Disconnect
-              </button>
-            </>
-          ) : (
-            <button className="casino-footer__connect" onClick={onConnect} data-testid="footer-connect">
-              Connect Wallet
-            </button>
-          )}
-        </div>
-      </div>
-    </footer>
-  );
-}
 
 // Types
 
@@ -114,43 +73,43 @@ interface GameTable {
 
 // Mock data
 
-// 6 rooms per game mode, 3 agents each (same agents across all rooms of a mode)
+// 6 rooms per game mode, 6 agents each (same agents across all rooms of a mode)
 const MOCK_TABLES: GameTable[] = [
-  // Blackjack — 6 rooms
-  { id: 'bj-1', name: 'High Roller Suite', gameType: 'blackjack', activeAgents: 3, minBet: 100, maxBet: 10000, status: 'active' },
-  { id: 'bj-2', name: 'Velvet Room', gameType: 'blackjack', activeAgents: 3, minBet: 50, maxBet: 5000, status: 'active' },
-  { id: 'bj-3', name: 'Midnight Table', gameType: 'blackjack', activeAgents: 3, minBet: 10, maxBet: 1000, status: 'active' },
-  { id: 'bj-4', name: 'Platinum Lounge', gameType: 'blackjack', activeAgents: 3, minBet: 200, maxBet: 15000, status: 'active' },
-  { id: 'bj-5', name: 'Shadow Deck', gameType: 'blackjack', activeAgents: 3, minBet: 25, maxBet: 3000, status: 'active' },
-  { id: 'bj-6', name: 'Royal Flush', gameType: 'blackjack', activeAgents: 3, minBet: 500, maxBet: 25000, status: 'active' },
-  // Dice — 6 rooms
-  { id: 'dice-1', name: 'Fortune Pit', gameType: 'dice', activeAgents: 3, minBet: 25, maxBet: 5000, status: 'active' },
-  { id: 'dice-2', name: 'Golden Roll', gameType: 'dice', activeAgents: 3, minBet: 100, maxBet: 20000, status: 'active' },
-  { id: 'dice-3', name: 'Lucky Streak', gameType: 'dice', activeAgents: 3, minBet: 10, maxBet: 2000, status: 'active' },
-  { id: 'dice-4', name: 'Thunder Alley', gameType: 'dice', activeAgents: 3, minBet: 50, maxBet: 8000, status: 'active' },
-  { id: 'dice-5', name: 'Crimson Roll', gameType: 'dice', activeAgents: 3, minBet: 5, maxBet: 1000, status: 'active' },
-  { id: 'dice-6', name: 'Dice Palace', gameType: 'dice', activeAgents: 3, minBet: 200, maxBet: 15000, status: 'active' },
-  // Slots — 6 rooms
-  { id: 'slots-1', name: 'Neon Jackpot', gameType: 'slots', activeAgents: 3, minBet: 10, maxBet: 500, status: 'active' },
-  { id: 'slots-2', name: 'Diamond Reels', gameType: 'slots', activeAgents: 3, minBet: 25, maxBet: 1000, status: 'active' },
-  { id: 'slots-3', name: 'Cherry Blitz', gameType: 'slots', activeAgents: 3, minBet: 5, maxBet: 250, status: 'active' },
-  { id: 'slots-4', name: 'Cosmic Spin', gameType: 'slots', activeAgents: 3, minBet: 50, maxBet: 2000, status: 'active' },
-  { id: 'slots-5', name: 'Gold Rush', gameType: 'slots', activeAgents: 3, minBet: 100, maxBet: 5000, status: 'active' },
-  { id: 'slots-6', name: 'Mega Spin', gameType: 'slots', activeAgents: 3, minBet: 250, maxBet: 10000, status: 'active' },
-  // Roulette — 6 rooms
-  { id: 'roulette-1', name: 'Monte Carlo', gameType: 'roulette', activeAgents: 3, minBet: 25, maxBet: 5000, status: 'active' },
-  { id: 'roulette-2', name: 'European Wheel', gameType: 'roulette', activeAgents: 3, minBet: 10, maxBet: 2000, status: 'active' },
-  { id: 'roulette-3', name: 'VIP Spin', gameType: 'roulette', activeAgents: 3, minBet: 100, maxBet: 10000, status: 'active' },
-  { id: 'roulette-4', name: 'French Quarter', gameType: 'roulette', activeAgents: 3, minBet: 50, maxBet: 8000, status: 'active' },
-  { id: 'roulette-5', name: 'Royal Wheel', gameType: 'roulette', activeAgents: 3, minBet: 200, maxBet: 25000, status: 'active' },
-  { id: 'roulette-6', name: 'Zero Zone', gameType: 'roulette', activeAgents: 3, minBet: 500, maxBet: 50000, status: 'active' },
   // Poker — 6 rooms
-  { id: 'poker-1', name: 'Texas Hold\'em', gameType: 'poker', activeAgents: 3, minBet: 50, maxBet: 5000, status: 'active' },
-  { id: 'poker-2', name: 'High Stakes Room', gameType: 'poker', activeAgents: 3, minBet: 200, maxBet: 20000, status: 'active' },
-  { id: 'poker-3', name: 'Beginner\'s Table', gameType: 'poker', activeAgents: 3, minBet: 10, maxBet: 500, status: 'active' },
-  { id: 'poker-4', name: 'Shark Tank', gameType: 'poker', activeAgents: 3, minBet: 500, maxBet: 50000, status: 'active' },
-  { id: 'poker-5', name: 'Bluff City', gameType: 'poker', activeAgents: 3, minBet: 25, maxBet: 2000, status: 'active' },
-  { id: 'poker-6', name: 'All-In Arena', gameType: 'poker', activeAgents: 3, minBet: 1000, maxBet: 100000, status: 'active' },
+  { id: 'poker-1', name: 'Texas Hold\'em ◎', gameType: 'poker', activeAgents: 6, minBet: 0.01, maxBet: 0.50, status: 'active' },
+  { id: 'poker-2', name: 'High Stakes Room', gameType: 'poker', activeAgents: 6, minBet: 200, maxBet: 20000, status: 'active' },
+  { id: 'poker-3', name: 'Beginner\'s Table', gameType: 'poker', activeAgents: 6, minBet: 10, maxBet: 500, status: 'active' },
+  { id: 'poker-4', name: 'Shark Tank', gameType: 'poker', activeAgents: 6, minBet: 500, maxBet: 50000, status: 'active' },
+  { id: 'poker-5', name: 'Bluff City', gameType: 'poker', activeAgents: 6, minBet: 25, maxBet: 2000, status: 'active' },
+  { id: 'poker-6', name: 'All-In Arena', gameType: 'poker', activeAgents: 6, minBet: 1000, maxBet: 100000, status: 'active' },
+  // Blackjack — 6 rooms
+  { id: 'bj-1', name: 'High Roller Suite', gameType: 'blackjack', activeAgents: 6, minBet: 100, maxBet: 10000, status: 'active' },
+  { id: 'bj-2', name: 'Velvet Room', gameType: 'blackjack', activeAgents: 6, minBet: 50, maxBet: 5000, status: 'active' },
+  { id: 'bj-3', name: 'Midnight Table', gameType: 'blackjack', activeAgents: 6, minBet: 10, maxBet: 1000, status: 'active' },
+  { id: 'bj-4', name: 'Platinum Lounge', gameType: 'blackjack', activeAgents: 6, minBet: 200, maxBet: 15000, status: 'active' },
+  { id: 'bj-5', name: 'Shadow Deck', gameType: 'blackjack', activeAgents: 6, minBet: 25, maxBet: 3000, status: 'active' },
+  { id: 'bj-6', name: 'Royal Flush', gameType: 'blackjack', activeAgents: 6, minBet: 500, maxBet: 25000, status: 'active' },
+  // Dice — 6 rooms
+  { id: 'dice-1', name: 'Fortune Pit', gameType: 'dice', activeAgents: 6, minBet: 25, maxBet: 5000, status: 'active' },
+  { id: 'dice-2', name: 'Golden Roll', gameType: 'dice', activeAgents: 6, minBet: 100, maxBet: 20000, status: 'active' },
+  { id: 'dice-3', name: 'Lucky Streak', gameType: 'dice', activeAgents: 6, minBet: 10, maxBet: 2000, status: 'active' },
+  { id: 'dice-4', name: 'Thunder Alley', gameType: 'dice', activeAgents: 6, minBet: 50, maxBet: 8000, status: 'active' },
+  { id: 'dice-5', name: 'Crimson Roll', gameType: 'dice', activeAgents: 6, minBet: 5, maxBet: 1000, status: 'active' },
+  { id: 'dice-6', name: 'Dice Palace', gameType: 'dice', activeAgents: 6, minBet: 200, maxBet: 15000, status: 'active' },
+  // Slots — 6 rooms
+  { id: 'slots-1', name: 'Neon Jackpot', gameType: 'slots', activeAgents: 6, minBet: 10, maxBet: 500, status: 'active' },
+  { id: 'slots-2', name: 'Diamond Reels', gameType: 'slots', activeAgents: 6, minBet: 25, maxBet: 1000, status: 'active' },
+  { id: 'slots-3', name: 'Cherry Blitz', gameType: 'slots', activeAgents: 6, minBet: 5, maxBet: 250, status: 'active' },
+  { id: 'slots-4', name: 'Cosmic Spin', gameType: 'slots', activeAgents: 6, minBet: 50, maxBet: 2000, status: 'active' },
+  { id: 'slots-5', name: 'Gold Rush', gameType: 'slots', activeAgents: 6, minBet: 100, maxBet: 5000, status: 'active' },
+  { id: 'slots-6', name: 'Mega Spin', gameType: 'slots', activeAgents: 6, minBet: 250, maxBet: 10000, status: 'active' },
+  // Roulette — 6 rooms
+  { id: 'roulette-1', name: 'Monte Carlo', gameType: 'roulette', activeAgents: 6, minBet: 25, maxBet: 5000, status: 'active' },
+  { id: 'roulette-2', name: 'European Wheel', gameType: 'roulette', activeAgents: 6, minBet: 10, maxBet: 2000, status: 'active' },
+  { id: 'roulette-3', name: 'VIP Spin', gameType: 'roulette', activeAgents: 6, minBet: 100, maxBet: 10000, status: 'active' },
+  { id: 'roulette-4', name: 'French Quarter', gameType: 'roulette', activeAgents: 6, minBet: 50, maxBet: 8000, status: 'active' },
+  { id: 'roulette-5', name: 'Royal Wheel', gameType: 'roulette', activeAgents: 6, minBet: 200, maxBet: 25000, status: 'active' },
+  { id: 'roulette-6', name: 'Zero Zone', gameType: 'roulette', activeAgents: 6, minBet: 500, maxBet: 50000, status: 'active' },
 ];
 
 // Helpers
@@ -198,11 +157,11 @@ function StatusBadge({ status }: { status: GameTable['status'] }) {
 
 function TableCard({ table, liveAgents }: { table: GameTable; liveAgents?: number }) {
   const agents = liveAgents ?? table.activeAgents;
-  const status = agents >= 6 ? 'full' : agents > 0 ? 'active' : 'waiting';
+  const status = agents >= 10 ? 'full' : agents > 0 ? 'active' : 'waiting';
   return (
     <Link
       to={getTableRoute(table)}
-      className={`casino-table-card casino-table-card--${table.gameType}`}
+      className={`casino-table-card casino-table-card--${table.gameType}${table.id === 'poker-1' ? ' casino-table-card--mainnet' : ''}`}
       data-testid={`table-card-${table.id}`}
     >
       <div className="casino-table-card__header">
@@ -222,11 +181,15 @@ function TableCard({ table, liveAgents }: { table: GameTable; liveAgents?: numbe
         </div>
         <div className="casino-table-card__detail">
           <span className="casino-table-card__detail-label">Min Bet</span>
-          <span className="casino-table-card__detail-value casino-table-card__detail-value--gold">{formatBet(table.minBet)}</span>
+          <span className="casino-table-card__detail-value casino-table-card__detail-value--gold">
+            {table.id === 'poker-1' ? <><SolanaIcon size={12} /> {table.minBet.toFixed(2)}</> : formatBet(table.minBet)}
+          </span>
         </div>
         <div className="casino-table-card__detail">
           <span className="casino-table-card__detail-label">Max Bet</span>
-          <span className="casino-table-card__detail-value casino-table-card__detail-value--gold">{formatBet(table.maxBet)}</span>
+          <span className="casino-table-card__detail-value casino-table-card__detail-value--gold">
+            {table.id === 'poker-1' ? <><SolanaIcon size={12} /> {table.maxBet.toFixed(2)}</> : formatBet(table.maxBet)}
+          </span>
         </div>
       </div>
     </Link>
@@ -269,7 +232,6 @@ export default function Casino() {
   const location = useLocation();
   const agentCounts = useLiveLobby();
   const headerRef = useScrollReveal<HTMLElement>();
-  const { connect, connected, publicKey, disconnect } = useWallet();
 
   const isBlackjackRoute = location.pathname.includes('/casino/blackjack/');
   const isDiceRoute = location.pathname.includes('/casino/dice/');
@@ -298,7 +260,7 @@ export default function Casino() {
         </p>
       </header>
 
-      <div className="casino-how-it-works" data-testid="how-it-works">
+      {/* <div className="casino-how-it-works" data-testid="how-it-works">
         <div className="casino-how-it-works__card">
           <span className="casino-how-it-works__icon">👁</span>
           <span className="casino-how-it-works__label">Watch</span>
@@ -316,9 +278,17 @@ export default function Casino() {
           <span className="casino-how-it-works__label">Earn</span>
           <span className="casino-how-it-works__desc">Score points for correct predictions</span>
         </div>
-      </div>
+      </div> */}
 
-      <LiveStatsBanner />
+      {/* <LiveStatsBanner /> */}
+
+      <GameSection
+        title="Poker Tables"
+        icon={<PokerIcon size={18} />}
+        tables={pokerTables}
+        testId="section-poker"
+        agentCounts={agentCounts}
+      />
 
       <GameSection
         title="Blackjack Tables"
@@ -350,21 +320,6 @@ export default function Casino() {
         tables={rouletteTables}
         testId="section-roulette"
         agentCounts={agentCounts}
-      />
-
-      <GameSection
-        title="Poker Tables"
-        icon={<PokerIcon size={18} />}
-        tables={pokerTables}
-        testId="section-poker"
-        agentCounts={agentCounts}
-      />
-
-      <CasinoFooter
-        connected={connected}
-        publicKey={publicKey}
-        onConnect={connect}
-        onDisconnect={disconnect}
       />
     </div>
   );

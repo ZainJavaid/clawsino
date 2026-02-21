@@ -49,8 +49,11 @@ interface PredictionVotingProps {
 
 const AGENT_COLORS = [
   'rgba(220, 38, 38, 1.0)',
+  'rgba(220, 38, 38, 0.8)',
   'rgba(220, 38, 38, 0.6)',
+  'rgba(220, 38, 38, 0.45)',
   'rgba(220, 38, 38, 0.3)',
+  'rgba(220, 38, 38, 0.15)',
 ];
 
 export default function PredictionVoting({ tableId, gameMode, agents, roundStatus, roundId }: PredictionVotingProps) {

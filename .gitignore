@@ -21,3 +21,10 @@ update 2/
 
 # OS
 .DS_Store
+
+# Misc
+clawsino.md
+clawsino.net/
+deploy/
+frontend/package-lock.json
+tables.csv
